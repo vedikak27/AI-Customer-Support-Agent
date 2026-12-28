@@ -1,25 +1,28 @@
-# 🤖 AI Customer Support Agent
+# AI Customer Support Agent
 
-An AI-powered customer support chatbot built with **Python, Ollama, and Retrieval-Augmented Generation (RAG)**. It intelligently answers customer queries by retrieving relevant information from custom knowledge-base documents and generating context-aware responses using a locally running LLM.
+## Run it (Windows, VS Code terminal)
+    ollama pull llama3.2:3b
+    ollama pull nomic-embed-text
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    python ingest.py      (run again whenever docs change)
+    python chat.py        (terminal chat)
+    python web.py         (web chat at http://localhost:8000)
 
-### ✨ Key Features
-- **AI-Powered Responses:** Generates natural and context-aware answers.
-- **RAG Architecture:** Retrieves relevant information from documentation before generating responses.
-- **Semantic Search:** Uses text embeddings to find the most relevant document chunks.
-- **Local LLM Integration:** Runs using Ollama with Llama 3.2.
-- **Knowledge Base Support:** Ingests custom `.txt` and `.md` documents.
-- **Conversation Memory:** Maintains recent chat history for contextual conversations.
-- **Fallback Handling:** Avoids unsupported answers when relevant information is unavailable.
-- **Web Chat Interface:** Provides a browser-based interface for interacting with the AI agent.
+## How the agent works
+1. ingest.py reads docs, cuts them into chunks and saves each with its embedding.
+2. search.py embeds the question and finds the most similar chunks.
+3. agent.py puts those chunks and recent chat into the prompt.
+4. The model writes the answer. If no chunk is similar enough, a fixed reply is used.
 
-### 🛠️ Tech Stack
-- Python
-- Ollama
-- Llama 3.2 (3B)
-- Nomic Embed Text
-- Retrieval-Augmented Generation (RAG)
-- HTML
-- Semantic Search
+## Which file to read, in order
+config.py, ollama_client.py, ingest.py, search.py, agent.py, chat.py, web.py, index.html
 
-### 🎯 Project Goal
-To build a lightweight, locally running AI customer support solution that provides accurate, documentation-based answers while reducing the need for manual customer support.
+## Words used
+- import: borrow code   - def: make a reusable function   - for/while: repeat
+- if/else: decide       - list []: ordered items          - dict {}: name and value pairs
+- return: hand back a result
+
+## Limits
+A learning project: no login, one request at a time, and the model can still be wrong.

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Customer Support Agent</title>
+<style>
+  /* how the page looks */
+  body { font-family: "Segoe UI", sans-serif; max-width: 40rem; margin: auto; padding: 1rem; background: #f3f6f8; color: #14232e; }
+  p { padding: .7rem 1rem; border-radius: .8rem; white-space: pre-wrap; background: #fff; }
+  p.you { background: #155e75; color: #fff; margin-left: 20%; }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; }
+  input, button { font: inherit; padding: .6rem; }
+</style>
+</head>
+<body>
+<h1>AI Customer Support Agent</h1>
+<div id="log"><p>Ask about refunds, shipping or orders.</p></div>
+<form id="form"><input id="box" aria-label="Your question" required><button>Send</button></form>
+<script>
+let history = [];                          // chat memory kept in the browser
+const form = document.getElementById("form"), box = document.getElementById("box");
+function show(text, who) {                 // add one message to the screen
+  const p = document.createElement("p");
+  p.textContent = text;                    // textContent is safe from injected HTML
+  p.className = who;
+  document.getElementById("log").append(p);
+  p.scrollIntoView();
+  return p;
+}
+form.onsubmit = async (event) => {         // when Send is pressed
+  event.preventDefault();                  // don't reload the page
+  const question = box.value;
+  box.value = "";
+  show(question, "you");
+  const waiting = show("Thinking...", "bot");
+  try {
+    const res = await fetch("/", { method: "POST", body: JSON.stringify({ question, history }) });
+    const data = await res.json();         // read the server's answer
+    waiting.textContent = data.reply;
+    history = data.history || history;     // update memory
+  } catch {
+    waiting.textContent = "Cannot reach the server. Is web.py running?";
+  }
+};
+</script>
+</body>
+</html>
